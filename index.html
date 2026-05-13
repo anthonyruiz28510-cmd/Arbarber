@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#C9A84C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AR Barber">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>AR Barber Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#C9A84C;--gold-light:#E8CC82;--gold-dark:#8B6914;
+  --black:#0a0a0a;--dark:#111;--card:#161616;--card2:#1c1c1c;
+  --border:rgba(201,168,76,0.2);--text:#f0ead6;--muted:#777;
+  --red:#e05555;--green:#5dba7d;--blue:#5b9bd5;
+  --safe-top:env(safe-area-inset-top,20px);
+  --safe-bottom:env(safe-area-inset-bottom,20px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--black);color:var(--text);font-family:'Raleway',sans-serif;overflow-x:hidden}
+.app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+header{padding:calc(var(--safe-top)+18px) 24px 16px;text-align:center;position:relative;background:linear-gradient(180deg,#0a0a0a 60%,transparent)}
+.logo-ring{width:64px;height:64px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;position:relative;background:var(--dark)}
+.logo-ring::before{content:'';position:absolute;inset:4px;border-radius:50%;border:1px solid var(--gold-dark)}
+h1{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+.tagline{font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.location{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:11px;color:var(--muted);background:rgba(255,255,255,0.04);padding:4px 10px;border-radius:20px;border:1px solid var(--border)}
+.version-badge{display:inline-block;margin-top:5px;font-size:10px;color:var(--black);background:var(--gold);padding:2px 10px;border-radius:20px;font-weight:700}
+.admin-btn{position:absolute;top:calc(var(--safe-top)+12px);right:14px;background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:11px;padding:6px 10px;cursor:pointer;font-family:'Raleway',sans-serif}
+
+/* INSTALL */
+.install-banner{display:none;margin:0 20px 10px;padding:10px 14px;background:linear-gradient(135deg,rgba(201,168,76,0.15),rgba(201,168,76,0.05));border:1px solid var(--gold);border-radius:12px;font-size:12px;align-items:center;gap:10px}
+.install-banner.show{display:flex}
+.install-banner span{flex:1}
+.install-banner button{background:var(--gold);border:none;border-radius:8px;color:var(--black);font-weight:700;padding:6px 12px;font-size:11px;cursor:pointer}
+
+/* TABS */
+.tabs{display:flex;padding:0 20px;gap:5px;margin-bottom:14px}
+.tab{flex:1;padding:8px 2px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Raleway',sans-serif;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.tab.active{background:var(--gold);color:var(--black);border-color:var(--gold)}
+
+/* PANELS */
+.panel{display:none;padding:0 20px 24px;flex:1}
+.panel.active{display:block}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px}
+.card-title{font-family:'Playfair Display',serif;font-size:15px;color:var(--gold);margin-bottom:12px}
+.section-label{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+
+/* FORM */
+.field{margin-bottom:10px}
+label{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:5px}
+input,select{width:100%;padding:10px 12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Raleway',sans-serif;font-size:14px;outline:none;transition:border-color .2s;-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--gold);background:rgba(201,168,76,0.05)}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.6) sepia(1) saturate(2)}
+select option{background:var(--dark)}
+
+/* ═══ SERVICES v4 ═══ */
+.mode-tabs{display:flex;gap:6px;margin-bottom:12px}
+.mode-tab{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Raleway',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;text-align:center}
+.mode-tab.active{background:rgba(201,168,76,0.15);border-color:var(--gold);color:var(--gold)}
+
+/* Individual multi-select */
+.services-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.service-chip{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:10px;cursor:pointer;transition:all .2s;text-align:left;position:relative}
+.service-chip.selected{border-color:var(--gold);background:rgba(201,168,76,0.1)}
+.service-chip.selected::after{content:'✓';position:absolute;top:6px;right:8px;color:var(--gold);font-size:12px;font-weight:700}
+.service-chip.full{grid-column:span 2}
+.service-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;padding-right:16px}
+.service-price{font-size:12px;color:var(--gold);font-family:'Playfair Display',serif}
+
+/* Combos */
+.combos-list{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.combo-chip{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;transition:all .2s;display:flex;justify-content:space-between;align-items:center}
+.combo-chip.selected{border-color:var(--gold);background:rgba(201,168,76,0.1)}
+.combo-left{}
+.combo-name{font-size:13px;font-weight:700;color:var(--text)}
+.combo-desc{font-size:11px;color:var(--muted);margin-top:2px}
+.combo-right{text-align:right;flex-shrink:0}
+.combo-price{font-family:'Playfair Display',serif;font-size:16px;color:var(--gold)}
+.combo-save{font-size:10px;color:var(--green);margin-top:2px}
+
+/* Total bar */
+.total-bar{background:rgba(201,168,76,0.08);border:1px solid var(--border);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.total-label{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.total-amount{font-family:'Playfair Display',serif;font-size:20px;color:var(--gold);font-weight:700}
+.total-services{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* TIME GRID */
+.time-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:4px}
+.slot{padding:8px 3px;border-radius:7px;border:1px solid var(--border);background:rgba(255,255,255,0.03);color:var(--text);font-size:11px;font-family:'Raleway',sans-serif;font-weight:600;text-align:center;cursor:pointer;transition:all .15s;user-select:none}
+.slot:hover:not(.ocupado){border-color:var(--gold);background:rgba(201,168,76,0.08)}
+.slot.seleccionado{background:var(--gold);color:var(--black);border-color:var(--gold)}
+.slot.ocupado{background:rgba(255,255,255,0.02);border-color:rgba(255,255,255,0.04);color:#2a2a2a;cursor:not-allowed;text-decoration:line-through}
+.slot-legend{display:flex;gap:12px;margin-top:8px;font-size:10px;color:var(--muted)}
+.slot-legend span{display:flex;align-items:center;gap:4px}
+.dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+.dot-libre{background:rgba(255,255,255,0.1);border:1px solid var(--border)}
+.dot-sel{background:var(--gold)}
+.dot-ocupado{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06)}
+
+/* BUTTONS */
+.btn-gold{width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),var(--gold-light),var(--gold));background-size:200%;border:none;border-radius:12px;color:var(--black);font-family:'Raleway',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .3s;margin-top:8px}
+.btn-gold:active{transform:scale(.98)}
+.btn-red{width:100%;padding:10px;background:rgba(220,60,60,0.08);border:1px solid rgba(220,60,60,0.2);border-radius:10px;color:var(--red);font-family:'Raleway',sans-serif;font-size:12px;font-weight:600;cursor:pointer;letter-spacing:1px;margin-top:8px}
+
+/* MSG */
+.msg{padding:12px;border-radius:10px;margin-top:10px;font-size:13px;text-align:center;display:none}
+.msg.success{background:rgba(50,200,100,0.1);border:1px solid rgba(50,200,100,0.3);color:var(--green)}
+.msg.error{background:rgba(220,60,60,0.1);border:1px solid rgba(220,60,60,0.3);color:var(--red)}
+
+/* GALLERY */
+.gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gallery-item{border-radius:12px;overflow:hidden;aspect-ratio:1;position:relative;background:var(--card2);border:1px solid var(--border)}
+.gallery-item img{width:100%;height:100%;object-fit:cover;display:block}
+.gallery-empty{grid-column:span 2;text-align:center;padding:40px 0;color:var(--muted)}
+.gallery-empty-icon{font-size:40px;margin-bottom:10px}
+
+/* RATINGS */
+.rating-stars{display:flex;gap:4px;margin:6px 0}
+.star{font-size:20px;cursor:pointer;transition:transform .1s;color:#333}
+.star.active{color:var(--gold)}
+.star:hover{transform:scale(1.2)}
+.rating-item{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px}
+.rating-nombre{font-size:13px;font-weight:600}
+.rating-servicio{font-size:11px;color:var(--muted);margin-top:2px}
+.rating-comentario{font-size:12px;color:var(--text);margin-top:6px;font-style:italic}
+.rating-fecha{font-size:10px;color:var(--muted);margin-top:4px}
+
+/* CITAS LIST */
+.cita-item{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px}
+.cita-row{display:flex;justify-content:space-between;align-items:flex-start}
+.cita-info{flex:1}
+.cita-nombre{font-size:14px;font-weight:600;color:var(--text)}
+.cita-detalle{font-size:11px;color:var(--muted);margin-top:2px}
+.cita-fecha-box{text-align:right;flex-shrink:0}
+.cita-fecha-dia{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);line-height:1}
+.cita-fecha-mes{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.cita-cancel-btn{width:100%;margin-top:8px;padding:7px;background:rgba(220,60,60,0.08);border:1px solid rgba(220,60,60,0.2);border-radius:8px;color:var(--red);font-size:11px;font-family:'Raleway',sans-serif;font-weight:600;cursor:pointer}
+.cita-cancelada{opacity:.4}
+.badge-tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;margin-top:4px}
+.badge-activa{background:rgba(93,186,125,0.15);color:var(--green);border:1px solid rgba(93,186,125,0.3)}
+.badge-cancelada2{background:rgba(220,85,85,0.15);color:var(--red);border:1px solid rgba(220,85,85,0.3)}
+
+/* CONTACT */
+.contact-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.contact-row:last-child{border-bottom:none}
+.contact-icon{width:36px;height:36px;background:rgba(201,168,76,0.1);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.contact-label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.contact-value{font-size:13px;color:var(--text);font-weight:600}
+.horario-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:13px}
+.horario-row:last-child{border-bottom:none}
+.horario-dia{color:var(--muted)}
+.horario-hora{color:var(--gold);font-weight:600}
+
+/* ADMIN */
+.admin-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:200;align-items:flex-end;justify-content:center}
+.admin-overlay.show{display:flex}
+.admin-modal{background:var(--dark);border:1px solid var(--border);border-radius:20px 20px 0 0;width:100%;max-width:430px;max-height:94vh;overflow-y:auto}
+.admin-header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 0;position:sticky;top:0;background:var(--dark);z-index:1;border-bottom:1px solid var(--border);padding-bottom:12px}
+.admin-title{font-family:'Playfair Display',serif;font-size:17px;color:var(--gold)}
+.admin-close{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer}
+.admin-body{padding:16px 20px 32px}
+.admin-tabs{display:flex;gap:5px;margin-bottom:16px}
+.admin-tab{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Raleway',sans-serif;font-size:10px;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:1px}
+.admin-tab.active{background:var(--gold);color:var(--black);border-color:var(--gold)}
+.admin-panel{display:none}
+.admin-panel.active{display:block}
+.admin-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.stat-box{background:rgba(201,168,76,0.08);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center}
+.stat-num{font-family:'Playfair Display',serif;font-size:26px;color:var(--gold)}
+.stat-label{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.admin-cita{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:11px;margin-bottom:7px}
+.admin-cita-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.admin-cita-nombre{font-size:13px;font-weight:600}
+.badge{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600}
+.badge-a{background:rgba(93,186,125,0.15);color:var(--green);border:1px solid rgba(93,186,125,0.3)}
+.badge-c{background:rgba(220,85,85,0.15);color:var(--red);border:1px solid rgba(220,85,85,0.3)}
+.admin-cita-detail{font-size:11px;color:var(--muted);margin-top:2px}
+.admin-actions{display:flex;gap:5px;margin-top:7px}
+.aab{flex:1;padding:6px;border-radius:7px;font-size:11px;font-family:'Raleway',sans-serif;font-weight:600;cursor:pointer}
+.aab-cancel{background:rgba(220,60,60,0.08);border:1px solid rgba(220,60,60,0.2);color:var(--red)}
+.aab-delete{background:rgba(100,100,100,0.08);border:1px solid rgba(100,100,100,0.2);color:var(--muted)}
+.notif-btn{width:100%;padding:11px;background:rgba(37,211,102,0.08);border:1px solid rgba(37,211,102,0.2);border-radius:10px;color:#25D366;font-family:'Raleway',sans-serif;font-size:12px;font-weight:600;cursor:pointer;margin-bottom:12px;letter-spacing:1px}
+
+/* CLIENT HISTORY */
+.client-item{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px}
+.client-name{font-size:14px;font-weight:700;color:var(--text)}
+.client-stats{display:flex;gap:12px;margin-top:6px}
+.client-stat{text-align:center}
+.client-stat-num{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold)}
+.client-stat-label{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.client-last{font-size:11px;color:var(--muted);margin-top:6px}
+
+/* PHOTO UPLOAD */
+.photo-upload-area{border:2px dashed var(--border);border-radius:12px;padding:24px;text-align:center;cursor:pointer;margin-bottom:12px;transition:border-color .2s}
+.photo-upload-area:hover{border-color:var(--gold)}
+.photo-upload-icon{font-size:32px;margin-bottom:8px}
+.photo-upload-text{font-size:13px;color:var(--muted)}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:32px 0;color:var(--muted)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+
+/* BOTTOM NAV */
+.bottom-nav{display:flex;background:var(--dark);border-top:1px solid var(--border);padding-bottom:var(--safe-bottom)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 4px 8px;cursor:pointer;color:var(--muted);font-size:9px;letter-spacing:.5px;text-transform:uppercase;transition:color .2s;border:none;background:none}
+.nav-item.active{color:var(--gold)}
+.nav-icon{font-size:18px;margin-bottom:2px}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.panel.active>*{animation:fadeUp .3s ease both}
+.panel.active>*:nth-child(2){animation-delay:.04s}
+.panel.active>*:nth-child(3){animation-delay:.08s}
+.panel.active>*:nth-child(4){animation-delay:.12s}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.admin-overlay.show .admin-modal{animation:slideUp .3s ease}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <button class="admin-btn" onclick="abrirAdmin()">⚙️ Admin</button>
+  <div class="logo-ring"><span style="font-size:24px">✂️</span></div>
+  <h1>AR Barber Studio</h1>
+  <p class="tagline">Cortes Clásicos &amp; Barba Premium</p>
+  <span class="location">📍 Bucaramanga, Colombia</span>
+  <div class="version-badge">v4.0 • Firebase Live 🔥</div>
+</header>
+
+<div class="install-banner" id="installBanner">
+  <span>📲 Instala la app en tu teléfono</span>
+  <button id="installBtn">Instalar</button>
+</div>
+<div class="install-banner" id="iosBanner" style="flex-direction:column;align-items:flex-start;gap:5px">
+  <strong style="color:var(--gold)">📲 iPhone: Compartir → "Añadir a inicio"</strong>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('agendar')">Agendar</button>
+  <button class="tab" onclick="switchTab('galeria')">Galería</button>
+  <button class="tab" onclick="switchTab('citas')">Mis Citas</button>
+  <button class="tab" onclick="switchTab('info')">Info</button>
+</div>
+
+<!-- ═══ PANEL AGENDAR ═══ -->
+<div class="panel active" id="panel-agendar">
+
+  <div class="card">
+    <p class="card-title">Elige tu servicio</p>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" onclick="setMode('individual',this)">✂️ Individual</button>
+      <button class="mode-tab" onclick="setMode('combo',this)">🎯 Combos</button>
+    </div>
+
+    <!-- INDIVIDUAL -->
+    <div id="mode-individual">
+      <p class="section-label">Selecciona uno o varios</p>
+      <div class="services-grid">
+        <div class="service-chip" onclick="toggleServicio(this,'Corte',45000)">
+          <div class="service-name">✂️ Corte</div>
+          <div class="service-price">$45.000</div>
+        </div>
+        <div class="service-chip" onclick="toggleServicio(this,'Barba',30000)">
+          <div class="service-name">🪒 Barba</div>
+          <div class="service-price">$30.000</div>
+        </div>
+        <div class="service-chip" onclick="toggleServicio(this,'Cejas',15000)">
+          <div class="service-name">🔲 Cejas</div>
+          <div class="service-price">$15.000</div>
+        </div>
+        <div class="service-chip" onclick="toggleServicio(this,'Exfoliación',20000)">
+          <div class="service-name">🫧 Exfoliación</div>
+          <div class="service-price">$20.000</div>
+        </div>
+        <div class="service-chip" onclick="toggleServicio(this,'Depilación con cera',20000)">
+          <div class="service-name">🕯️ Depilación</div>
+          <div class="service-price">$20.000</div>
+        </div>
+        <div class="service-chip" onclick="toggleServicio(this,'Tinte de barba',25000)">
+          <div class="service-name">🎨 Tinte barba</div>
+          <div class="service-price">$25.000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMBOS -->
+    <div id="mode-combo" style="display:none">
+      <div class="combos-list">
+        <div class="combo-chip" onclick="selectCombo(this,'Corte + Barba',['Corte','Barba'],70000,75000)">
+          <div class="combo-left">
+            <div class="combo-name">✂️🪒 Corte + Barba</div>
+            <div class="combo-desc">Corte clásico y arreglo de barba</div>
+          </div>
+          <div class="combo-right">
+            <div class="combo-price">$70.000</div>
+            <div class="combo-save">Ahorras $5.000</div>
+          </div>
+        </div>
+        <div class="combo-chip" onclick="selectCombo(this,'Look Completo',['Corte','Barba','Cejas'],90000,105000)">
+          <div class="combo-left">
+            <div class="combo-name">👑 Look Completo</div>
+            <div class="combo-desc">Corte + Barba + Cejas</div>
+          </div>
+          <div class="combo-right">
+            <div class="combo-price">$90.000</div>
+            <div class="combo-save">Ahorras $15.000</div>
+          </div>
+        </div>
+        <div class="combo-chip" onclick="selectCombo(this,'Premium Total',['Corte','Barba','Cejas','Exfoliación'],105000,130000)">
+          <div class="combo-left">
+            <div class="combo-name">💎 Premium Total</div>
+            <div class="combo-desc">Corte + Barba + Cejas + Exfoliación</div>
+          </div>
+          <div class="combo-right">
+            <div class="combo-price">$105.000</div>
+            <div class="combo-save">Ahorras $25.000</div>
+          </div>
+        </div>
+        <div class="combo-chip" onclick="selectCombo(this,'Corte + Cejas',['Corte','Cejas'],55000,60000)">
+          <div class="combo-left">
+            <div class="combo-name">✂️🔲 Corte + Cejas</div>
+            <div class="combo-desc">Corte y diseño de cejas</div>
+          </div>
+          <div class="combo-right">
+            <div class="combo-price">$55.000</div>
+            <div class="combo-save">Ahorras $5.000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOTAL -->
+    <div class="total-bar" id="totalBar" style="display:none">
+      <div>
+        <div class="total-label">Total a pagar</div>
+        <div class="total-services" id="totalServices"></div>
+      </div>
+      <div class="total-amount" id="totalAmount">$0</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">Tus datos</p>
+    <div class="field">
+      <label>Tu nombre</label>
+      <input id="nombre" placeholder="Ej. Andrés Gómez" autocomplete="name">
+    </div>
+    <div class="field">
+      <label>Fecha</label>
+      <input type="date" id="fecha">
+    </div>
+    <div class="field">
+      <label>Hora — toca un turno disponible</label>
+      <div class="time-grid" id="timeGrid"></div>
+      <input type="hidden" id="hora" value="">
+    </div>
+
+    <!-- CALIFICACIÓN PREVIA (opcional) -->
+    <div class="field" style="margin-top:4px">
+      <label>¿Ya nos visitaste? Califica tu experiencia (opcional)</label>
+      <div class="rating-stars" id="ratingStars">
+        <span class="star" onclick="setRating(1)">★</span>
+        <span class="star" onclick="setRating(2)">★</span>
+        <span class="star" onclick="setRating(3)">★</span>
+        <span class="star" onclick="setRating(4)">★</span>
+        <span class="star" onclick="setRating(5)">★</span>
+      </div>
+      <input id="comentario" placeholder="Deja un comentario..." style="margin-top:6px">
+    </div>
+
+    <button class="btn-gold" onclick="agendar()">Confirmar Cita</button>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<!-- ═══ PANEL GALERÍA ═══ -->
+<div class="panel" id="panel-galeria">
+  <div class="card">
+    <p class="card-title">📸 Nuestros trabajos</p>
+    <div class="gallery-grid" id="galleryGrid">
+      <div class="gallery-empty">
+        <div class="gallery-empty-icon">📷</div>
+        <p>Las fotos aparecerán aquí.<br>El admin puede subir desde el panel.</p>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="card-title">⭐ Reseñas de clientes</p>
+    <div id="ratingsList">
+      <div class="empty-state"><div class="empty-icon">💬</div><p>Aún no hay reseñas.<br>¡Sé el primero!</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PANEL MIS CITAS ═══ -->
+<div class="panel" id="panel-citas">
+  <div class="card">
+    <p class="card-title">Mis citas agendadas</p>
+    <div id="citasList"></div>
+  </div>
+</div>
+
+<!-- ═══ PANEL INFO ═══ -->
+<div class="panel" id="panel-info">
+  <div class="card">
+    <p class="card-title">Contacto directo</p>
+    <div class="contact-row">
+      <div class="contact-icon">📲</div>
+      <div><div class="contact-label">WhatsApp</div><div class="contact-value">321 322 3107</div></div>
+    </div>
+    <button class="btn-gold" onclick="window.open('https://wa.me/573213223107')">Abrir WhatsApp</button>
+  </div>
+  <div class="card">
+    <p class="card-title">Horarios</p>
+    <div class="horario-row"><span class="horario-dia">Lunes — Viernes</span><span class="horario-hora">8 AM — 7:30 PM</span></div>
+    <div class="horario-row"><span class="horario-dia">Sábados</span><span class="horario-hora">8 AM — 7:30 PM</span></div>
+    <div class="horario-row"><span class="horario-dia">Domingos</span><span class="horario-hora">Cerrado</span></div>
+  </div>
+  <div class="card">
+    <p class="card-title">Ubicación</p>
+    <div class="contact-row">
+      <div class="contact-icon">📍</div>
+      <div><div class="contact-label">Ciudad</div><div class="contact-value">Bucaramanga, Colombia</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('agendar')"><span class="nav-icon">📅</span>Agendar</button>
+  <button class="nav-item" onclick="switchTab('galeria')"><span class="nav-icon">📸</span>Galería</button>
+  <button class="nav-item" onclick="switchTab('citas')"><span class="nav-icon">🗒️</span>Citas</button>
+  <button class="nav-item" onclick="switchTab('info')"><span class="nav-icon">📞</span>Info</button>
+</nav>
+</div>
+
+<!-- ═══ ADMIN OVERLAY ═══ -->
+<div class="admin-overlay" id="adminOverlay" onclick="overlayClick(event)">
+<div class="admin-modal">
+  <div class="admin-header">
+    <span class="admin-title">⚙️ Panel Admin</span>
+    <button class="admin-close" onclick="cerrarAdmin()">✕</button>
+  </div>
+  <div class="admin-body" id="adminBody"></div>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getFirestore,collection,addDoc,updateDoc,deleteDoc,
+  doc,query,orderBy,onSnapshot,Timestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey:"AIzaSyBZTYmeXDMOINMKC_e3jYm4LF8JVo85AyQ",
+  authDomain:"arbarber-studio.firebaseapp.com",
+  projectId:"arbarber-studio",
+  storageBucket:"arbarber-studio.firebasestorage.app",
+  messagingSenderId:"299408414584",
+  appId:"1:299408414584:web:3197d430b102b1e8e45a8d"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+// PWA
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBanner').classList.add('show');});
+document.getElementById('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('installBanner').classList.remove('show');});
+window.addEventListener('appinstalled',()=>document.getElementById('installBanner').classList.remove('show'));
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.navigator.standalone) document.getElementById('iosBanner').classList.add('show');
+
+// ═══ STATE ═══
+let todasLasCitas=[], todasLasFotos=[], todasLasResenas=[];
+let adminLogueado=false;
+let adminActiveTab='citas';
+const PASS='arbarber2024';
+
+// ═══ SERVICES STATE ═══
+let serviciosSeleccionados=[]; // [{nombre,precio}]
+let modoActual='individual';
+let ratingActual=0;
+
+// ═══ FIRESTORE LISTENERS ═══
+onSnapshot(query(collection(db,'citas'),orderBy('fecha')),snap=>{
+  todasLasCitas=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const f=document.getElementById('fecha')?.value;
+  if(f) actualizarGrilla(f);
+  if(document.getElementById('panel-citas').classList.contains('active')) renderCitas();
+  if(adminLogueado) renderAdminContent();
+});
+
+onSnapshot(query(collection(db,'fotos'),orderBy('creadoEn')),snap=>{
+  todasLasFotos=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderGallery();
+});
+
+onSnapshot(query(collection(db,'resenas'),orderBy('creadoEn')),snap=>{
+  todasLasResenas=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderResenas();
+});
+
+// ═══ TABS ═══
+window.switchTab=function(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  const idx=['agendar','galeria','citas','info'].indexOf(name);
+  document.querySelectorAll('.tab')[idx]?.classList.add('active');
+  document.querySelectorAll('.nav-item')[idx]?.classList.add('active');
+  if(name==='citas') renderCitas();
+  if(name==='galeria'){renderGallery();renderResenas();}
+};
+
+// ═══ SERVICE MODE ═══
+window.setMode=function(mode,el){
+  modoActual=mode;
+  serviciosSeleccionados=[];
+  document.querySelectorAll('.mode-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('mode-individual').style.display=mode==='individual'?'block':'none';
+  document.getElementById('mode-combo').style.display=mode==='combo'?'block':'none';
+  document.querySelectorAll('.service-chip').forEach(c=>c.classList.remove('selected'));
+  document.querySelectorAll('.combo-chip').forEach(c=>c.classList.remove('selected'));
+  updateTotal();
+};
+
+window.toggleServicio=function(el,nombre,precio){
+  const idx=serviciosSeleccionados.findIndex(s=>s.nombre===nombre);
+  if(idx>=0){serviciosSeleccionados.splice(idx,1);el.classList.remove('selected');}
+  else{serviciosSeleccionados.push({nombre,precio});el.classList.add('selected');}
+  updateTotal();
+};
+
+window.selectCombo=function(el,nombre,items,precio,precioNormal){
+  document.querySelectorAll('.combo-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  serviciosSeleccionados=[{nombre,precio,items}];
+  updateTotal();
+};
+
+function updateTotal(){
+  const bar=document.getElementById('totalBar');
+  const amountEl=document.getElementById('totalAmount');
+  const servicesEl=document.getElementById('totalServices');
+  if(!serviciosSeleccionados.length){bar.style.display='none';return;}
+  bar.style.display='flex';
+  const total=serviciosSeleccionados.reduce((s,x)=>s+x.precio,0);
+  amountEl.textContent='$'+total.toLocaleString('es-CO');
+  servicesEl.textContent=serviciosSeleccionados.map(s=>s.nombre).join(' + ');
+}
+
+function getServicioTexto(){
+  return serviciosSeleccionados.map(s=>s.nombre).join(' + ');
+}
+function getServicioTotal(){
+  return serviciosSeleccionados.reduce((s,x)=>s+x.precio,0);
+}
+
+// ═══ RATING ═══
+window.setRating=function(n){
+  ratingActual=n;
+  document.querySelectorAll('.star').forEach((s,i)=>{
+    s.classList.toggle('active',i<n);
+  });
+};
+
+// ═══ SLOTS ═══
+const ALL_SLOTS=(()=>{
+  const s=[];
+  for(let h=8;h<=19;h++) for(let m of[0,30]){
+    if(h===19&&m===30)break;
+    const p=h<12?'AM':'PM',h12=h>12?h-12:h===0?12:h;
+    s.push(`${h12}:${m===0?'00':'30'} ${p}`);
+  }
+  return s;
+})();
+
+function actualizarGrilla(fecha){
+  const ocupadas=new Set(todasLasCitas.filter(c=>c.fecha===fecha&&c.estado!=='cancelada').map(c=>c.hora));
+  const hoy=new Date(),esHoy=fecha===hoy.toISOString().split('T')[0];
+  const grid=document.getElementById('timeGrid');if(!grid)return;
+  const horaActual=document.getElementById('hora').value;
+  grid.innerHTML=ALL_SLOTS.map(slot=>{
+    let pasado=false;
+    if(esHoy){const[t,p]=slot.split(' ');let[sh,sm]=t.split(':').map(Number);if(p==='PM'&&sh!==12)sh+=12;if(p==='AM'&&sh===12)sh=0;if((sh*60+sm)<=(hoy.getHours()*60+hoy.getMinutes()))pasado=true;}
+    const ocu=ocupadas.has(slot)||pasado;
+    const sel=slot===horaActual&&!ocu?' seleccionado':'';
+    return `<div class="slot${ocu?' ocupado':sel}" ${ocu?'':` onclick="selectSlot(this,'${slot}')"`}>${slot}</div>`;
+  }).join('');
+  if(!grid.nextElementSibling?.classList.contains('slot-legend')){
+    const leg=document.createElement('div');leg.className='slot-legend';
+    leg.innerHTML=`<span><span class="dot dot-libre"></span>Libre</span><span><span class="dot dot-sel"></span>Sel.</span><span><span class="dot dot-ocupado"></span>Ocupado</span>`;
+    grid.insertAdjacentElement('afterend',leg);
+  }
+}
+
+window.selectSlot=function(el,hora){
+  document.querySelectorAll('.slot').forEach(s=>s.classList.remove('seleccionado'));
+  el.classList.add('seleccionado');
+  document.getElementById('hora').value=hora;
+};
+
+// ═══ AGENDAR ═══
+window.agendar=async function(){
+  const nombre=document.getElementById('nombre').value.trim();
+  const fecha=document.getElementById('fecha').value;
+  const hora=document.getElementById('hora').value;
+  const comentario=document.getElementById('comentario').value.trim();
+
+  if(!nombre){showMsg('error','Por favor escribe tu nombre');return;}
+  if(!serviciosSeleccionados.length){showMsg('error','Selecciona al menos un servicio');return;}
+  if(!fecha){showMsg('error','Selecciona una fecha');return;}
+  if(!hora){showMsg('error','Selecciona un horario disponible');return;}
+
+  const hoy=new Date();hoy.setHours(0,0,0,0);
+  if(new Date(fecha+'T00:00:00')<hoy){showMsg('error','La fecha no puede ser en el pasado');return;}
+  if(todasLasCitas.find(c=>c.fecha===fecha&&c.hora===hora&&c.estado!=='cancelada')){showMsg('error','❌ Ese horario ya está ocupado');actualizarGrilla(fecha);return;}
+
+  const btn=document.querySelector('.btn-gold');
+  btn.textContent='Guardando...';btn.disabled=true;
+
+  try{
+    const servicioTexto=getServicioTexto();
+    const total=getServicioTotal();
+
+    await addDoc(collection(db,'citas'),{
+      nombre,
+      servicio:servicioTexto,
+      total,
+      fecha,hora,
+      estado:'activa',
+      creadoEn:Timestamp.now()
+    });
+
+    // Guardar reseña si dejó calificación
+    if(ratingActual>0){
+      await addDoc(collection(db,'resenas'),{
+        nombre,
+        servicio:servicioTexto,
+        estrellas:ratingActual,
+        comentario,
+        creadoEn:Timestamp.now()
+      });
+    }
+
+    document.getElementById('hora').value='';
+    const texto=`Hola, soy *${nombre}*.\nQuiero agendar:\n🔸 ${servicioTexto}\n💰 Total: $${total.toLocaleString('es-CO')}\n📅 ${formatFecha(fecha)}\n⏰ ${hora}`;
+    const waUrl=`https://wa.me/573213223107?text=${encodeURIComponent(texto)}`;
+    const msg=document.getElementById('msg');
+    msg.className='msg success';
+    msg.innerHTML=`✅ ¡Cita agendada!<br><a href="${waUrl}" target="_blank" style="display:inline-block;margin-top:10px;background:#25D366;color:#000;padding:10px 20px;border-radius:10px;font-weight:700;text-decoration:none;font-size:14px;">📲 Confirmar por WhatsApp</a>`;
+    msg.style.display='block';
+
+    if(Notification.permission==='granted'){
+      new Notification('📅 Nueva cita — AR Barber',{
+        body:`${nombre} agendó ${servicioTexto} el ${formatFecha(fecha)} a las ${hora}`,
+        icon:'./icon-192.png'
+      });
+    }
+
+    // Reset
+    serviciosSeleccionados=[];
+    ratingActual=0;
+    document.querySelectorAll('.service-chip,.combo-chip').forEach(c=>c.classList.remove('selected'));
+    document.querySelectorAll('.star').forEach(s=>s.classList.remove('active'));
+    document.getElementById('comentario').value='';
+    updateTotal();
+
+  }catch(e){showMsg('error','❌ Error al guardar. Revisa tu conexión.');console.error(e);}
+  btn.textContent='Confirmar Cita';btn.disabled=false;
+};
+
+// ═══ CANCELAR CITA (cliente) ═══
+window.cancelarCita=async function(id){
+  if(!confirm('¿Cancelar esta cita?'))return;
+  await updateDoc(doc(db,'citas',id),{estado:'cancelada'});
+};
+
+// ═══ RENDER CITAS ═══
+function renderCitas(){
+  const el=document.getElementById('citasList');
+  const citas=[...todasLasCitas].sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  if(!citas.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><p>No hay citas.<br>¡Agenda tu primera visita!</p></div>`;return;}
+  el.innerHTML=citas.map(c=>{
+    const d=new Date(c.fecha+'T12:00:00');
+    const dia=d.getDate(),mes=d.toLocaleDateString('es-CO',{month:'short'}).replace('.','');
+    const cancelada=c.estado==='cancelada';
+    return `<div class="cita-item${cancelada?' cita-cancelada':''}">
+      <div class="cita-row">
+        <div class="cita-info">
+          <div class="cita-nombre">${c.nombre}</div>
+          <div class="cita-detalle">${c.servicio}</div>
+          ${c.total?`<div class="cita-detalle" style="color:var(--gold)">💰 $${c.total.toLocaleString('es-CO')}</div>`:''}
+          <div class="cita-detalle" style="color:var(--gold-dark)">⏰ ${c.hora}</div>
+          <span class="badge-tag ${cancelada?'badge-cancelada2':'badge-activa'}">${cancelada?'❌ Cancelada':'✓ Activa'}</span>
+        </div>
+        <div class="cita-fecha-box">
+          <div class="cita-fecha-dia">${dia}</div>
+          <div class="cita-fecha-mes">${mes}</div>
+        </div>
+      </div>
+      ${!cancelada?`<button class="cita-cancel-btn" onclick="cancelarCita('${c.id}')">✕ Cancelar mi cita</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ═══ GALLERY ═══
+function renderGallery(){
+  const grid=document.getElementById('galleryGrid');
+  if(!todasLasFotos.length){
+    grid.innerHTML=`<div class="gallery-empty" style="grid-column:span 2"><div class="gallery-empty-icon">📷</div><p>Las fotos aparecerán aquí.<br>El admin puede subir desde el panel.</p></div>`;
+    return;
+  }
+  grid.innerHTML=todasLasFotos.map(f=>`
+    <div class="gallery-item">
+      <img src="${f.url}" alt="${f.titulo||'Trabajo AR Barber'}" loading="lazy">
+    </div>`).join('');
+}
+
+function renderResenas(){
+  const el=document.getElementById('ratingsList');
+  if(!todasLasResenas.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">💬</div><p>Aún no hay reseñas.<br>¡Sé el primero!</p></div>`;return;}
+  const prom=(todasLasResenas.reduce((s,r)=>s+r.estrellas,0)/todasLasResenas.length).toFixed(1);
+  el.innerHTML=`<div style="text-align:center;margin-bottom:12px">
+    <div style="font-family:'Playfair Display',serif;font-size:32px;color:var(--gold)">${prom}</div>
+    <div style="color:#C9A84C;font-size:18px">${'★'.repeat(Math.round(prom))}${'☆'.repeat(5-Math.round(prom))}</div>
+    <div style="font-size:11px;color:var(--muted)">${todasLasResenas.length} reseña${todasLasResenas.length!==1?'s':''}</div>
+  </div>`+
+  [...todasLasResenas].reverse().map(r=>`
+    <div class="rating-item">
+      <div class="rating-nombre">${r.nombre}</div>
+      <div class="rating-servicio">${r.servicio}</div>
+      <div style="color:var(--gold);font-size:14px">${'★'.repeat(r.estrellas)}${'☆'.repeat(5-r.estrellas)}</div>
+      ${r.comentario?`<div class="rating-comentario">"${r.comentario}"</div>`:''}
+    </div>`).join('');
+}
+
+// ═══ ADMIN ═══
+window.abrirAdmin=function(){
+  document.getElementById('adminOverlay').classList.add('show');
+  adminLogueado?renderAdminShell():renderAdminLogin();
+};
+window.cerrarAdmin=function(){document.getElementById('adminOverlay').classList.remove('show');};
+window.overlayClick=function(e){if(e.target===document.getElementById('adminOverlay'))cerrarAdmin();};
+
+function renderAdminLogin(){
+  document.getElementById('adminBody').innerHTML=`
+    <div style="text-align:center;padding:20px 0">
+      <div style="font-size:44px;margin-bottom:14px">🔐</div>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:18px">Acceso exclusivo para el administrador</p>
+      <div class="field"><label>Contraseña</label>
+        <input type="password" id="adminPass" placeholder="••••••••" style="text-align:center" onkeydown="if(event.key==='Enter')loginAdmin()">
+      </div>
+      <button class="btn-gold" onclick="loginAdmin()">Entrar al panel</button>
+      <div class="msg" id="adminMsg" style="margin-top:10px"></div>
+    </div>`;
+}
+
+window.loginAdmin=function(){
+  const pass=document.getElementById('adminPass').value;
+  if(pass===PASS){adminLogueado=true;renderAdminShell();}
+  else{const m=document.getElementById('adminMsg');m.className='msg error';m.textContent='❌ Contraseña incorrecta';m.style.display='block';}
+};
+
+function renderAdminShell(){
+  document.getElementById('adminBody').innerHTML=`
+    <div class="admin-tabs">
+      <button class="admin-tab${adminActiveTab==='citas'?' active':''}" onclick="adminTab('citas')">Citas</button>
+      <button class="admin-tab${adminActiveTab==='clientes'?' active':''}" onclick="adminTab('clientes')">Clientes</button>
+      <button class="admin-tab${adminActiveTab==='fotos'?' active':''}" onclick="adminTab('fotos')">Fotos</button>
+    </div>
+    <div id="adminContent"></div>
+    <button class="btn-red" onclick="cerrarSesion()" style="margin-top:16px">🚪 Cerrar sesión</button>`;
+  renderAdminContent();
+}
+
+window.adminTab=function(tab){
+  adminActiveTab=tab;
+  document.querySelectorAll('.admin-tab').forEach((t,i)=>{
+    t.classList.toggle('active',['citas','clientes','fotos'][i]===tab);
+  });
+  renderAdminContent();
+};
+
+function renderAdminContent(){
+  const el=document.getElementById('adminContent');
+  if(!el)return;
+  if(adminActiveTab==='citas') renderAdminCitas(el);
+  else if(adminActiveTab==='clientes') renderAdminClientes(el);
+  else if(adminActiveTab==='fotos') renderAdminFotos(el);
+}
+
+function renderAdminCitas(el){
+  const activas=todasLasCitas.filter(c=>c.estado!=='cancelada');
+  const hoy=new Date().toISOString().split('T')[0];
+  const hoyN=activas.filter(c=>c.fecha===hoy).length;
+  const ingresos=activas.reduce((s,c)=>s+(c.total||0),0);
+  const ordenadas=[...todasLasCitas].sort((a,b)=>a.fecha.localeCompare(b.fecha)||a.hora.localeCompare(b.hora));
+
+  el.innerHTML=`
+    <button class="notif-btn" onclick="activarNotificaciones()">🔔 Activar notificaciones push</button>
+    <div class="admin-stats">
+      <div class="stat-box"><div class="stat-num">${activas.length}</div><div class="stat-label">Activas</div></div>
+      <div class="stat-box"><div class="stat-num">${hoyN}</div><div class="stat-label">Hoy</div></div>
+      <div class="stat-box"><div class="stat-num">${todasLasCitas.length}</div><div class="stat-label">Total</div></div>
+      <div class="stat-box"><div class="stat-num" style="font-size:16px">$${(ingresos/1000).toFixed(0)}k</div><div class="stat-label">Ingresos</div></div>
+    </div>
+    <p class="section-label" style="margin-bottom:8px">Todas las citas</p>
+    ${!ordenadas.length?'<div class="empty-state"><div class="empty-icon">📋</div><p>No hay citas</p></div>':
+    ordenadas.map(c=>`
+      <div class="admin-cita">
+        <div class="admin-cita-header">
+          <span class="admin-cita-nombre">${c.nombre}</span>
+          <span class="badge ${c.estado==='cancelada'?'badge-c':'badge-a'}">${c.estado==='cancelada'?'✕ Cancel.':'✓ Activa'}</span>
+        </div>
+        <div class="admin-cita-detail">${c.servicio}</div>
+        ${c.total?`<div class="admin-cita-detail" style="color:var(--gold)">💰 $${c.total.toLocaleString('es-CO')}</div>`:''}
+        <div class="admin-cita-detail">📅 ${formatFecha(c.fecha)} &nbsp;⏰ ${c.hora}</div>
+        <div class="admin-actions">
+          ${c.estado!=='cancelada'?`<button class="aab aab-cancel" onclick="adminCancelar('${c.id}')">✕ Cancelar</button>`:''}
+          <button class="aab aab-delete" onclick="adminEliminar('${c.id}')">🗑 Eliminar</button>
+        </div>
+      </div>`).join('')}`;
+}
+
+function renderAdminClientes(el){
+  // Agrupa citas por nombre
+  const mapa={};
+  todasLasCitas.filter(c=>c.estado!=='cancelada').forEach(c=>{
+    if(!mapa[c.nombre]) mapa[c.nombre]={nombre:c.nombre,visitas:0,total:0,ultima:c.fecha,servicios:[]};
+    mapa[c.nombre].visitas++;
+    mapa[c.nombre].total+=(c.total||0);
+    if(c.fecha>mapa[c.nombre].ultima) mapa[c.nombre].ultima=c.fecha;
+    mapa[c.nombre].servicios.push(c.servicio);
+  });
+  const clientes=Object.values(mapa).sort((a,b)=>b.visitas-a.visitas);
+
+  el.innerHTML=`<p class="section-label" style="margin-bottom:8px">Clientes frecuentes</p>`+
+  (!clientes.length?'<div class="empty-state"><div class="empty-icon">👤</div><p>No hay clientes aún</p></div>':
+  clientes.map(c=>`
+    <div class="client-item">
+      <div class="client-name">👤 ${c.nombre}</div>
+      <div class="client-stats">
+        <div class="client-stat"><div class="client-stat-num">${c.visitas}</div><div class="client-stat-label">Visitas</div></div>
+        <div class="client-stat"><div class="client-stat-num" style="font-size:14px">$${(c.total/1000).toFixed(0)}k</div><div class="client-stat-label">Gastado</div></div>
+      </div>
+      <div class="client-last">📅 Última visita: ${formatFecha(c.ultima)}</div>
+      <div class="client-last" style="margin-top:3px">✂️ ${[...new Set(c.servicios)].slice(0,3).join(', ')}</div>
+    </div>`).join(''));
+}
+
+function renderAdminFotos(el){
+  el.innerHTML=`
+    <p class="section-label" style="margin-bottom:8px">Fotos de trabajos</p>
+    <div class="photo-upload-area" onclick="document.getElementById('photoInput').click()">
+      <div class="photo-upload-icon">📸</div>
+      <div class="photo-upload-text">Toca para subir fotos de tus trabajos</div>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="subirFotos(this)">
+    <div id="adminPhotoGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      ${!todasLasFotos.length?'<p style="color:var(--muted);font-size:12px;grid-column:span 2">No hay fotos aún</p>':
+      todasLasFotos.map(f=>`
+        <div style="position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1;border:1px solid var(--border)">
+          <img src="${f.url}" style="width:100%;height:100%;object-fit:cover">
+          <button onclick="eliminarFoto('${f.id}')" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.7);border:none;border-radius:50%;width:24px;height:24px;color:white;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center">✕</button>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ═══ UPLOAD PHOTOS ═══
+window.subirFotos=async function(input){
+  const files=Array.from(input.files);
+  if(!files.length)return;
+
+  for(const file of files){
+    const reader=new FileReader();
+    reader.onload=async(e)=>{
+      try{
+        await addDoc(collection(db,'fotos'),{
+          url:e.target.result,
+          titulo:file.name,
+          creadoEn:Timestamp.now()
+        });
+      }catch(err){console.error(err);}
+    };
+    reader.readAsDataURL(file);
+  }
+  setTimeout(()=>renderAdminContent(),1500);
+};
+
+window.eliminarFoto=async function(id){
+  if(!confirm('¿Eliminar esta foto?'))return;
+  await deleteDoc(doc(db,'fotos',id));
+};
+
+// ═══ ADMIN ACTIONS ═══
+window.adminCancelar=async function(id){if(!confirm('¿Cancelar?'))return;await updateDoc(doc(db,'citas',id),{estado:'cancelada'});};
+window.adminEliminar=async function(id){if(!confirm('¿Eliminar permanentemente?'))return;await deleteDoc(doc(db,'citas',id));};
+window.cerrarSesion=function(){adminLogueado=false;cerrarAdmin();};
+
+// ═══ NOTIFICACIONES ═══
+window.activarNotificaciones=async function(){
+  if(!('Notification' in window)){alert('Tu navegador no soporta notificaciones');return;}
+  const perm=await Notification.requestPermission();
+  if(perm==='granted'){
+    new Notification('🔔 AR Barber Studio',{body:'Notificaciones activadas.',icon:'./icon-192.png'});
+    alert('✅ Notificaciones activadas.');
+  }else{alert('⚠️ Permiso denegado.');}
+};
+
+// ═══ HELPERS ═══
+function showMsg(type,text){
+  const m=document.getElementById('msg');m.className=`msg ${type}`;m.textContent=text;m.style.display='block';
+}
+function formatFecha(f){
+  return new Date(f+'T12:00:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
+}
+
+// ═══ INIT ═══
+document.addEventListener('DOMContentLoaded',()=>{
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+  const fechaEl=document.getElementById('fecha');
+  fechaEl.value=tomorrow.toISOString().split('T')[0];
+  fechaEl.min=new Date().toISOString().split('T')[0];
+  actualizarGrilla(fechaEl.value);
+  fechaEl.addEventListener('change',()=>{document.getElementById('hora').value='';actualizarGrilla(fechaEl.value);});
+});
+</script>
+</body>
+</html>
